@@ -66,12 +66,14 @@ def markdown_files(root: Path) -> list[Path]:
     """Return the tracked Markdown files, or every ``*.md`` outside git."""
     try:
         out = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-z", "--", "*.md"],
+            ["git", "-C", str(root), "ls-files", "-z", "--", "*.[mM][dD]"],
             capture_output=True,
             check=True,
         ).stdout
     except (OSError, subprocess.CalledProcessError):
-        return sorted(p for p in root.rglob("*.md") if ".venv" not in p.parts)
+        return sorted(
+            p for p in root.rglob("*.[mM][dD]") if ".venv" not in p.parts and p.is_file()
+        )
     return sorted(root / name for name in out.decode().split("\0") if name)
 
 
