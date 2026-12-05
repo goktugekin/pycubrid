@@ -71,9 +71,7 @@ def markdown_files(root: Path) -> list[Path]:
             check=True,
         ).stdout
     except (OSError, subprocess.CalledProcessError):
-        return sorted(
-            p for p in root.rglob("*.[mM][dD]") if ".venv" not in p.parts and p.is_file()
-        )
+        return sorted(p for p in root.rglob("*.[mM][dD]") if ".venv" not in p.parts and p.is_file())
     return sorted(root / name for name in out.decode().split("\0") if name)
 
 
