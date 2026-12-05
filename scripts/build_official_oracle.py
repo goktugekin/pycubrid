@@ -116,6 +116,10 @@ def build(out: Path, work: Path) -> dict[str, object]:
             "-shared",
             "-fPIC",
             "-O2",
+            # The pinned third-party extension predates GCC 14's stricter C diagnostics.
+            # Keep its pointer conversion warnings visible when building the reference driver.
+            "-Wno-error=incompatible-pointer-types",
+            "-Wno-error=int-conversion",
             f"-I{generated}",
             f"-I{sysconfig.get_paths()['include']}",
             f"-I{cci / 'src' / 'base'}",
