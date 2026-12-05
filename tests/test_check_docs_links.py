@@ -70,6 +70,15 @@ def test_valid_relative_links_and_anchors_pass(tmp_path: Path) -> None:
     assert check.run(_tree(tmp_path, page)) == []
 
 
+def test_anchor_on_uppercase_markdown_and_directory(tmp_path: Path) -> None:
+    page = "[file](GUIDE.MD#absent) and [directory](archive.md/#listing)\n"
+    root = _tree(tmp_path, page, {"docs/GUIDE.MD": "# Guide\n"})
+    (root / "docs/archive.md").mkdir()
+    assert check.run(root, [root / "docs/PAGE.md"]) == [
+        "docs/PAGE.md:1: anchor #absent is not a heading or anchor of docs/GUIDE.MD"
+    ]
+
+
 def test_external_links_are_not_fetched(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def no_network(*_args: object, **_kwargs: object) -> None:
         raise AssertionError("the documentation check must not open a connection")
