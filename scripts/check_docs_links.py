@@ -123,7 +123,7 @@ class Checker:
             return f"link target {target!r} does not exist" + _suggest(
                 dest.name, siblings, cutoff=0.8
             )
-        if anchor and dest.suffix == ".md":
+        if anchor and dest.suffix.lower() == ".md" and dest.is_file():
             anchors = self.parsed(dest).anchors
             if unquote(anchor) not in anchors:
                 return (
