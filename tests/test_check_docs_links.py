@@ -683,6 +683,16 @@ def test_suppression_comment_on_the_line_or_the_line_before(tmp_path: Path) -> N
     ]
 
 
+@pytest.mark.parametrize("tracked", [False, True])
+def test_discovery_includes_mixed_case_markdown_files(tmp_path: Path, tracked: bool) -> None:
+    root = _tree(tmp_path, "# Page\n", {"docs/GUIDE.Md": "[x](GONE.md)\n"})
+    (root / "archive.md").mkdir()
+    if tracked:
+        subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
+        subprocess.run(["git", "-C", str(root), "add", "docs"], check=True)
+    assert check.run(root) == ["docs/GUIDE.Md:1: link target 'GONE.md' does not exist"]
+
+
 def test_only_tracked_files_are_checked_in_git(tmp_path: Path) -> None:
     root = _tree(tmp_path, "# Page\n", {"untracked/NOTES.md": "[x](GONE.md)\n"})
     subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
